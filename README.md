@@ -46,14 +46,14 @@ Docker comes in through Arcane. Connect the Arcane manager you already run, and 
 ### Home Assistant
 
 - One entry per machine, titled `hostname • address`, with an optional `ravn-agent` device if installed.
-- Name and IP are on. Temperature, disk, CPU, memory, fans, and load stay off until enabled.
+- Name, OS version, and IP are on. Temperature, disk, CPU, memory, fans, and load stay off until enabled.
 - Entity ids start with `ravn_`.
 - If set up one Arcane manager lists each container, with Running, Restart, and Redeploy.
 
 ### Agent
 
 - Linux agent with HTTPS and mDNS. The token is in `/etc/ravn/token`.
-- Operating system version is always reported, from `/etc/os-release`.
+- Operating system version is always reported, for example `debian 13.8`, from `/etc/os-release`.
 - `ravn status` prints the node panel and the token.
 - Updates are checksum-verified. Installing again keeps the node id, token, and certificate.
 
@@ -111,7 +111,7 @@ pip install -r requirements-test.txt && pytest
 `agent/deploy/install.sh --binary ./ravn` installs a binary you built yourself:
 
 ```bash
-cd agent && go build -ldflags "-X ravn/internal/version.Version=2026.52.1" -o ravn ./cmd/ravn
+cd agent && go build -ldflags "-X ravn/internal/version.Version=2026.52.2" -o ravn ./cmd/ravn
 ```
 
 ## License

@@ -5,8 +5,9 @@ import (
 	"strings"
 )
 
-// ParseOSRelease returns the operating system version from an os-release file.
-// The pretty name is preferred. Otherwise the name and version are joined.
+// ParseOSRelease returns the operating system as "<id> <version>", for example
+// "debian 13.8". The version is the point release when the distro provides one,
+// then VERSION_ID, then VERSION. A file with no id falls back to PRETTY_NAME.
 func ParseOSRelease(text string) string {
 	vals := map[string]string{}
 	for _, line := range strings.Split(text, "\n") {
@@ -20,18 +21,27 @@ func ParseOSRelease(text string) string {
 		}
 		vals[key] = unquoteOSRelease(val)
 	}
-	if pretty := vals["PRETTY_NAME"]; pretty != "" {
-		return pretty
-	}
-	name := vals["NAME"]
-	version := vals["VERSION"]
+	version := vals["DEBIAN_VERSION_FULL"]
 	if version == "" {
 		version = vals["VERSION_ID"]
 	}
-	if name != "" && version != "" {
+	if version == "" {
+		version = vals["VERSION"]
+	}
+	id := strings.ToLower(vals["ID"])
+	if id != "" && version != "" {
+		return id + " " + version
+	}
+	if id != "" {
+		return id
+	}
+	if pretty := vals["PRETTY_NAME"]; pretty != "" {
+		return pretty
+	}
+	if name := vals["NAME"]; name != "" && version != "" {
 		return name + " " + version
 	}
-	if name != "" {
+	if name := vals["NAME"]; name != "" {
 		return name
 	}
 	return version

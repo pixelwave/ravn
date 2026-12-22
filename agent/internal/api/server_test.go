@@ -26,7 +26,7 @@ func TestAuthCatalogAndToggle(t *testing.T) {
 	mem := filepath.Join(dir, "mem")
 	os.WriteFile(mem, []byte("MemTotal: 1000 kB\nMemAvailable: 400 kB\n"), 0o644)
 	osrel := filepath.Join(dir, "os-release")
-	os.WriteFile(osrel, []byte("PRETTY_NAME=\"Debian GNU/Linux 12 (bookworm)\"\n"), 0o644)
+	os.WriteFile(osrel, []byte("ID=debian\nVERSION_ID=\"13\"\nDEBIAN_VERSION_FULL=13.8\nPRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"\n"), 0o644)
 	mgr := collect.NewManager(dir, cfg, collect.Paths{
 		Hwmon: hw, ProcStat: proc, Meminfo: mem,
 		Hostname: filepath.Join(dir, "missing-host"), OSRelease: osrel,
@@ -82,7 +82,7 @@ func TestAuthCatalogAndToggle(t *testing.T) {
 	if err := json.Unmarshal(rrec.Body.Bytes(), &payload); err != nil {
 		t.Fatal(err)
 	}
-	if payload.OSVersion != "Debian GNU/Linux 12 (bookworm)" || payload.Readings["os_version"].Text != payload.OSVersion {
+	if payload.OSVersion != "debian 13.8" || payload.Readings["os_version"].Text != payload.OSVersion {
 		t.Fatalf("os version = %#v", payload)
 	}
 

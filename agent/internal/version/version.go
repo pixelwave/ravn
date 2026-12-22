@@ -2,7 +2,7 @@
 package version
 
 // Version is the public agent release. Release builds may override it with -ldflags.
-var Version = "2026.52.1"
+var Version = "2026.52.2"
 
 // API is the HTTP API generation advertised to Home Assistant.
 const API = 1

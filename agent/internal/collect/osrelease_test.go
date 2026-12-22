@@ -7,13 +7,13 @@ import (
 )
 
 func TestParseOSRelease(t *testing.T) {
-	text := "# comment\n\nNAME=\"Debian GNU/Linux\"\nVERSION=\"12 (bookworm)\"\nVERSION_ID=\"12\"\nPRETTY_NAME=\"Debian GNU/Linux 12 (bookworm)\"\n"
-	if got := ParseOSRelease(text); got != "Debian GNU/Linux 12 (bookworm)" {
-		t.Fatalf("pretty = %q", got)
+	text := "# comment\n\nNAME=\"Debian GNU/Linux\"\nVERSION=\"13 (trixie)\"\nVERSION_ID=\"13\"\nVERSION_CODENAME=trixie\nDEBIAN_VERSION_FULL=13.8\nID=debian\nPRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"\n"
+	if got := ParseOSRelease(text); got != "debian 13.8" {
+		t.Fatalf("debian = %q", got)
 	}
-	fallback := "NAME=Alpine\nVERSION_ID=3.20\n"
-	if got := ParseOSRelease(fallback); got != "Alpine 3.20" {
-		t.Fatalf("fallback = %q", got)
+	ubuntu := "ID=ubuntu\nVERSION_ID=\"24.04\"\nPRETTY_NAME=\"Ubuntu 24.04 LTS\"\n"
+	if got := ParseOSRelease(ubuntu); got != "ubuntu 24.04" {
+		t.Fatalf("ubuntu = %q", got)
 	}
 	quoted := "PRETTY_NAME=\"Name with \\\"quote\\\"\"\n"
 	if got := ParseOSRelease(quoted); got != "Name with \"quote\"" {
@@ -30,10 +30,10 @@ func TestReadOSVersionMissing(t *testing.T) {
 	}
 	dir := t.TempDir()
 	path := filepath.Join(dir, "os-release")
-	if err := os.WriteFile(path, []byte("PRETTY_NAME=\"Test OS 1\"\n"), 0o644); err != nil {
+	if err := os.WriteFile(path, []byte("ID=debian\nDEBIAN_VERSION_FULL=13.8\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if got := ReadOSVersion(path); got != "Test OS 1" {
+	if got := ReadOSVersion(path); got != "debian 13.8" {
 		t.Fatalf("got %q", got)
 	}
 }

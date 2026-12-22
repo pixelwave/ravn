@@ -107,6 +107,9 @@
       "machine_name": {
         "name": "Machine name"
       },
+      "os_version": {
+        "name": "OS version"
+      },
       "ip_address": {
         "name": "IP address"
       }

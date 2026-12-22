@@ -2,7 +2,17 @@
 
 Releases are listed newest first. The integration and the agent are listed only when that part changes. 26.10.27 is the first release.
 
+## 2026.52.2
+
+Agent.
+
+- Operating system version is the distro id and the fullest version, such as `debian 13.8`.
+
 ## 2026.52.1
+
+Integration.
+
+- Each agent device has an OS version sensor. It stays on, with the machine name and the IP address.
 
 Agent.
 

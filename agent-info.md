@@ -16,7 +16,7 @@ In memory, for the life of the process:
 Read when a poll arrives, and not kept as a sample:
 
 - Addresses.
-- Operating system version, from `/etc/os-release`. If that file is missing, `/usr/lib/os-release` is used. The value is `PRETTY_NAME` when set, otherwise the OS name and version.
+- Operating system version, from `/etc/os-release`. If that file is missing, `/usr/lib/os-release` is used. The string is the lowercase `ID` plus the most specific version: `DEBIAN_VERSION_FULL`, then `VERSION_ID`, then `VERSION`. area52 is `debian 13.8`. A file with no `ID` falls back to `PRETTY_NAME`.
 
 On disk in `/etc/ravn`:
 
@@ -35,7 +35,7 @@ The token is never part of a readings payload or an mDNS advertisement.
 |---|---|
 | `node_id` | Stable id from `/etc/ravn/node_id`. |
 | `name` | Hostname. Refreshed when `/etc/hostname` changes. |
-| `os_version` | Operating system version, such as `Debian GNU/Linux 12 (bookworm)`. |
+| `os_version` | Operating system version, such as `debian 13.8`. |
 | `version` | Agent release stamped into the binary. |
 | `ip.primary` | IPv4 on the interface of the IPv4 default route. |
 | `ip.ipv4` | Other global IPv4 addresses. |

@@ -45,7 +45,7 @@ def reading_metas(data: dict[str, Any]) -> list[dict[str, Any]]:
     """Return catalog entries that should exist as reading sensors."""
     found: list[dict[str, Any]] = []
     for sensor in data.get("catalog") or []:
-        if sensor.get("id") in {"name", "ip"} or not sensor.get("enabled"):
+        if sensor.get("id") in {"name", "ip", "os_version"} or not sensor.get("enabled"):
             continue
         if sensor.get("id") == "fans":
             found.extend(sensor.get("members") or [])
@@ -62,7 +62,7 @@ def _drop_disabled(hass: HomeAssistant, entry: ConfigEntry, node_id: str, want: 
     shows it as unavailable. Dropping the registry entry removes the state too.
     """
     registry = er.async_get(hass)
-    keep = {f"{node_id}_name", f"{node_id}_ip"}
+    keep = {f"{node_id}_name", f"{node_id}_ip", f"{node_id}_os_version"}
     keep.update(f"{node_id}_{sensor_id}" for sensor_id in want)
     prefix = f"{node_id}_"
     for item in er.async_entries_for_config_entry(registry, entry.entry_id):
@@ -76,8 +76,10 @@ def _setup_node(
     coordinator: RavnCoordinator,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Create name, IP, and one sensor per enabled reading for one node."""
-    async_add_entities([RavnNameSensor(coordinator, entry), RavnIPSensor(coordinator, entry)])
+    """Create name, OS version, IP, and one sensor per enabled reading for one node."""
+    async_add_entities(
+        [RavnNameSensor(coordinator, entry), RavnOSSensor(coordinator, entry), RavnIPSensor(coordinator, entry)]
+    )
     added: dict[str, RavnReadingSensor] = {}
 
     def _sync() -> None:
@@ -160,6 +162,31 @@ class RavnNameSensor(RavnEntity, SensorEntity):
     @property
     def native_value(self) -> str | None:
         return (self.coordinator.data or {}).get("name")
+
+
+class RavnOSSensor(RavnEntity, SensorEntity):
+    """Operating system version, such as debian 13.8."""
+
+    _attr_translation_key = "os_version"
+    _attr_name = "OS version"
+    _attr_icon = "mdi:linux"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, coordinator: RavnCoordinator, entry: ConfigEntry) -> None:
+        super().__init__(coordinator, entry)
+        self._attr_unique_id = f"{self._node_id}_os_version"
+        self.entity_id = node_entity_id(coordinator, entry, "sensor", self._attr_name)
+
+    @property
+    def native_value(self) -> str | None:
+        data = self.coordinator.data or {}
+        text = str(data.get("os_version") or "").strip()
+        if text:
+            return text
+        sample = (data.get("readings") or {}).get("os_version") or {}
+        if isinstance(sample, dict):
+            text = str(sample.get("text") or "").strip()
+        return text or None
 
 
 class RavnIPSensor(RavnEntity, SensorEntity):
