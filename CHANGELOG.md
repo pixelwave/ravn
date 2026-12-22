@@ -2,6 +2,12 @@
 
 Releases are listed newest first. The integration and the agent are listed only when that part changes. 26.10.27 is the first release.
 
+## 2026.52.1
+
+Agent.
+
+- The agent reports the node's operating system version as `os_version`, read from `/etc/os-release`.
+
 ## 2026.48.2
 
 Integration.

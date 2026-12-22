@@ -25,7 +25,12 @@ func TestAuthCatalogAndToggle(t *testing.T) {
 	os.WriteFile(proc, []byte("cpu  1 0 1 10 0 0 0 0\n"), 0o644)
 	mem := filepath.Join(dir, "mem")
 	os.WriteFile(mem, []byte("MemTotal: 1000 kB\nMemAvailable: 400 kB\n"), 0o644)
-	mgr := collect.NewManager(dir, cfg, collect.Paths{Hwmon: hw, ProcStat: proc, Meminfo: mem, Hostname: filepath.Join(dir, "missing-host")})
+	osrel := filepath.Join(dir, "os-release")
+	os.WriteFile(osrel, []byte("PRETTY_NAME=\"Debian GNU/Linux 12 (bookworm)\"\n"), 0o644)
+	mgr := collect.NewManager(dir, cfg, collect.Paths{
+		Hwmon: hw, ProcStat: proc, Meminfo: mem,
+		Hostname: filepath.Join(dir, "missing-host"), OSRelease: osrel,
+	})
 	h := New(Deps{Token: "secret", NodeID: "node-1", CertFP: "abc", Collect: mgr, Updates: update.New("", "", dir)})
 
 	unauth := httptest.NewRecorder()
@@ -57,8 +62,28 @@ func TestAuthCatalogAndToggle(t *testing.T) {
 	for _, s := range catalog.Sensors {
 		enabled[s.ID] = s.Enabled
 	}
-	if !enabled["name"] || !enabled["ip"] || enabled["cpu_temp"] || enabled["disk_write_bps"] || enabled["load"] {
+	if !enabled["name"] || !enabled["ip"] || !enabled["os_version"] || enabled["cpu_temp"] || enabled["disk_write_bps"] || enabled["load"] {
 		t.Fatalf("defaults = %#v", enabled)
+	}
+
+	rrec := httptest.NewRecorder()
+	rreq := httptest.NewRequest(http.MethodGet, "/v1/readings", nil)
+	rreq.Header.Set("Authorization", "Bearer secret")
+	h.ServeHTTP(rrec, rreq)
+	if rrec.Code != http.StatusOK {
+		t.Fatalf("readings status = %d body=%s", rrec.Code, rrec.Body.String())
+	}
+	var payload struct {
+		OSVersion string `json:"os_version"`
+		Readings  map[string]struct {
+			Text string `json:"text"`
+		} `json:"readings"`
+	}
+	if err := json.Unmarshal(rrec.Body.Bytes(), &payload); err != nil {
+		t.Fatal(err)
+	}
+	if payload.OSVersion != "Debian GNU/Linux 12 (bookworm)" || payload.Readings["os_version"].Text != payload.OSVersion {
+		t.Fatalf("os version = %#v", payload)
 	}
 
 	body := bytes.NewBufferString(`{"enabled":true,"interval_s":12}`)

@@ -25,7 +25,7 @@ RAVN let's you observe the machines on your network.
 
 The integration is the part that lives in Home Assistant. Each machine you add becomes its own entry, so the network is there for dashboards and automations.
 
-The agent is optional. Install the small program on a Linux machine when you want that machine's sensors: its name, its addresses, and readings such as temperature, disk, CPU, memory, fans, and load. There is no monitoring stack to host, no MQTT broker, and no cloud account.
+The agent is optional. Install the small program on a Linux machine when you want that machine's sensors: its name, its operating system version, its addresses, and readings such as temperature, disk, CPU, memory, fans, and load. There is no monitoring stack to host, no MQTT broker, and no cloud account.
 
 Docker comes in through Arcane. Connect the Arcane manager you already run, and Home Assistant shows its containers. From there you can start, stop, restart, and redeploy them.
 
@@ -53,6 +53,7 @@ Docker comes in through Arcane. Connect the Arcane manager you already run, and 
 ### Agent
 
 - Linux agent with HTTPS and mDNS. The token is in `/etc/ravn/token`.
+- Operating system version is always reported, from `/etc/os-release`.
 - `ravn status` prints the node panel and the token.
 - Updates are checksum-verified. Installing again keeps the node id, token, and certificate.
 
@@ -110,7 +111,7 @@ pip install -r requirements-test.txt && pytest
 `agent/deploy/install.sh --binary ./ravn` installs a binary you built yourself:
 
 ```bash
-cd agent && go build -ldflags "-X ravn/internal/version.Version=2026.48.1" -o ravn ./cmd/ravn
+cd agent && go build -ldflags "-X ravn/internal/version.Version=2026.52.1" -o ravn ./cmd/ravn
 ```
 
 ## License

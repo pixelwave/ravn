@@ -79,19 +79,25 @@ func (m *Manager) IP() IPInfo {
 	return ReadIP(m.paths.Route)
 }
 
-// Catalog lists every sensor. Name and IP are always on and have no interval control.
+// OSVersion reads the operating system version. It does not start a timer.
+func (m *Manager) OSVersion() string {
+	return ReadOSVersion(m.paths.OSRelease)
+}
+
+// Catalog lists every sensor. Name, IP, and OS version are always on and have no interval control.
 func (m *Manager) Catalog() []Meta {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	name := Meta{ID: "name", Name: "Machine name", Icon: "mdi:desktop-classic", Enabled: true, Available: m.name != "", Precision: 0}
 	ip := Meta{ID: "ip", Name: "IP address", Icon: "mdi:ip-network", Enabled: true, Available: true, Precision: 0}
+	osver := Meta{ID: "os_version", Name: "OS version", Icon: "mdi:linux", Enabled: true, Available: m.OSVersion() != "", Precision: 0}
 	cpu := m.cpu.meta(m.cpu.path != "")
 	disk := m.disk.meta()
 	cpuUse := m.cpuUse.meta()
 	mem := m.mem.meta()
 	load := m.load.meta()
 	fans := m.fan.meta()
-	out := []Meta{name, ip, cpu, disk, cpuUse, mem, load, fans}
+	out := []Meta{name, ip, osver, cpu, disk, cpuUse, mem, load, fans}
 	for i := range out {
 		if !out[i].Controllable {
 			continue
@@ -103,15 +109,17 @@ func (m *Manager) Catalog() []Meta {
 	return out
 }
 
-// Readings returns cached samples for enabled sensors, plus the machine name.
+// Readings returns cached samples for enabled sensors, plus the machine name and OS version.
 func (m *Manager) Readings() map[string]Reading {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	out := make(map[string]Reading, len(m.readings)+1)
+	out := make(map[string]Reading, len(m.readings)+2)
 	for id, reading := range m.readings {
 		out[id] = reading
 	}
 	out["name"] = Reading{Text: m.name, Available: m.name != "", At: time.Now().UTC()}
+	osver := m.OSVersion()
+	out["os_version"] = Reading{Text: osver, Available: osver != "", At: time.Now().UTC()}
 	return out
 }
 

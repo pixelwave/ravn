@@ -59,6 +59,7 @@ func (d Deps) identity(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"node_id":     d.NodeID,
 		"name":        d.Collect.Hostname(),
+		"os_version":  d.Collect.OSVersion(),
 		"version":     version.Version,
 		"api":         version.API,
 		"fingerprint": d.CertFP,
@@ -74,12 +75,13 @@ func (d Deps) readings(w http.ResponseWriter, _ *http.Request) {
 	cached := d.Updates.Cached()
 	latest := cached.Latest
 	writeJSON(w, http.StatusOK, map[string]any{
-		"node_id":  d.NodeID,
-		"name":     d.Collect.Hostname(),
-		"version":  version.Version,
-		"ip":       d.Collect.IP(),
-		"catalog":  metaList(d.Collect.Catalog()),
-		"readings": readingsJSON(d.Collect.Readings()),
+		"node_id":    d.NodeID,
+		"name":       d.Collect.Hostname(),
+		"os_version": d.Collect.OSVersion(),
+		"version":    version.Version,
+		"ip":         d.Collect.IP(),
+		"catalog":    metaList(d.Collect.Catalog()),
+		"readings":   readingsJSON(d.Collect.Readings()),
 		"update": map[string]any{
 			"latest":     latest,
 			"notes":      cached.Notes,

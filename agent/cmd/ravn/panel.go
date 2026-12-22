@@ -100,7 +100,12 @@ func printStatus(args []string) int {
 
 	fmt.Print(banner)
 	fmt.Printf("\n RAVN Node Agent\n Lightweight monitoring · v%s\n\n", version.Version)
+	osver := collect.ReadOSVersion("/etc/os-release")
+	if osver == "" {
+		osver = "n/a"
+	}
 	fmt.Printf(" %-10s: %s\n", "Host", host)
+	fmt.Printf(" %-10s: %s\n", "OS version", osver)
 	fmt.Printf(" %-10s: %s\n", "IP", ip)
 	fmt.Printf(" %-10s: %s\n", "Uptime", uptime)
 	fmt.Printf(" %-10s: %s  %s\n", "Load", loadBar, loadText)

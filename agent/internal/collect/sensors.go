@@ -19,6 +19,7 @@ type Paths struct {
 	Route     string
 	Hostname  string
 	Loadavg   string
+	OSRelease string
 }
 
 func (p Paths) withDefaults() Paths {
@@ -48,6 +49,9 @@ func (p Paths) withDefaults() Paths {
 	}
 	if p.Loadavg == "" {
 		p.Loadavg = "/proc/loadavg"
+	}
+	if p.OSRelease == "" {
+		p.OSRelease = "/etc/os-release"
 	}
 	return p
 }
