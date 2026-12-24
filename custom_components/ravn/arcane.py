@@ -273,10 +273,17 @@ def container_keys(snapshot: dict[str, Any] | None) -> set[str]:
     return keys
 
 
-def container_note_record(url: str, name: str, exclude: bool = False) -> dict[str, Any] | None:
-    """Stored custom URL, name, and exclude flag. An empty record is dropped."""
-    record: dict[str, Any] = {"url": url.strip(), "name": name.strip(), "exclude": bool(exclude)}
-    if not record["url"] and not record["name"] and not record["exclude"]:
+def container_note_record(
+    url: str, name: str, exclude: bool = False, thumbnail: str = ""
+) -> dict[str, Any] | None:
+    """Stored custom URL, name, thumbnail, and exclude flag. An empty record is dropped."""
+    record: dict[str, Any] = {
+        "url": url.strip(),
+        "name": name.strip(),
+        "exclude": bool(exclude),
+        "thumbnail": thumbnail.strip(),
+    }
+    if not any((record["url"], record["name"], record["exclude"], record["thumbnail"])):
         return None
     return record
 

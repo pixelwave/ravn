@@ -180,11 +180,12 @@ class ArcaneCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return merged
 
     def container_notes(self, key: str) -> dict[str, Any]:
-        """Custom URL, name, and exclude flag. Missing strings are empty."""
+        """Custom URL, name, thumbnail, and exclude flag. Missing strings are empty."""
         raw = self._notes.get(key) or {}
         return {
             "url": str(raw.get("url") or ""),
             "name": str(raw.get("name") or ""),
+            "thumbnail": str(raw.get("thumbnail") or ""),
             "exclude": bool(raw.get("exclude")),
         }
 
@@ -196,7 +197,9 @@ class ArcaneCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             current["exclude"] = str(value).strip().lower() in {"1", "true", "on", "yes"}
         else:
             current[field] = value
-        record = container_note_record(current["url"], current["name"], current["exclude"])
+        record = container_note_record(
+            current["url"], current["name"], current["exclude"], current["thumbnail"]
+        )
         notes = dict(self._notes)
         if record is None:
             notes.pop(key, None)
@@ -223,6 +226,7 @@ class ArcaneCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 str(raw.get("url") or ""),
                 str(raw.get("name") or ""),
                 bool(raw.get("exclude")),
+                str(raw.get("thumbnail") or ""),
             )
             if record is not None:
                 loaded[str(key)] = record

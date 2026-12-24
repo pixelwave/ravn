@@ -210,14 +210,15 @@ class ArcaneContainerEntity(CoordinatorEntity[ArcaneCoordinator]):
         return True
 
     def container_note_attributes(self) -> dict[str, str]:
-        """Custom URL and name, also exposed on the container's other entities."""
-        notes = {"url": "", "name": ""}
+        """Custom URL, name, and thumbnail, also exposed on the container's other entities."""
+        notes = {"url": "", "name": "", "thumbnail": ""}
         reader = getattr(self.coordinator, "container_notes", None)
         if reader is not None:
             notes = reader(self._key)
         return {
             "custom_url": str(notes.get("url") or ""),
             "custom_name": str(notes.get("name") or ""),
+            "custom_thumbnail": str(notes.get("thumbnail") or ""),
         }
 
     @property

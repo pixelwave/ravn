@@ -446,11 +446,23 @@ async def test_remote_toggle_controls_environment_list(manager):
 
 def test_container_notes_drop_blanks_and_removed_containers():
     assert arcane.container_note_record("  ", " ") is None
-    assert arcane.container_note_record("", "", True) == {"url": "", "name": "", "exclude": True}
+    assert arcane.container_note_record("", "", True) == {
+        "url": "",
+        "name": "",
+        "exclude": True,
+        "thumbnail": "",
+    }
     assert arcane.container_note_record(" https://esphome.local ", " ESPHome ") == {
         "url": "https://esphome.local",
         "name": "ESPHome",
         "exclude": False,
+        "thumbnail": "",
+    }
+    assert arcane.container_note_record("", "", False, " wally ") == {
+        "url": "",
+        "name": "",
+        "exclude": False,
+        "thumbnail": "wally",
     }
     snapshot = {"machines": [{"containers": [{"key": "env:web"}]}]}
     notes = {"env:web": {"url": "https://web", "name": ""}, "env:gone": {"url": "", "name": "Old"}}

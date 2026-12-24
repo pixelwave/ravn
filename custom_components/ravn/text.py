@@ -1,4 +1,4 @@
-"""Custom URL and name for one Docker container."""
+"""Custom URL, name, and thumbnail for one Docker container."""
 
 from __future__ import annotations
 
@@ -24,6 +24,7 @@ _MAX_LENGTH = 255
 _FIELDS = (
     ("url", "Custom URL", "mdi:link-variant"),
     ("name", "Custom name", "mdi:rename-box"),
+    ("thumbnail", "Custom Thumbnail", "mdi:image-outline"),
 )
 
 
@@ -32,7 +33,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Create the two configuration fields for each container."""
+    """Create the configuration fields for each container."""
     arcane = entry.runtime_data.arcane
     if arcane is None:
         return
@@ -91,7 +92,12 @@ class ArcaneContainerText(ArcaneContainerEntity, TextEntity):
 
     @property
     def native_value(self) -> str:
-        return self.container_note_attributes()["custom_url" if self._field == "url" else "custom_name"]
+        notes = self.container_note_attributes()
+        return {
+            "url": notes["custom_url"],
+            "name": notes["custom_name"],
+            "thumbnail": notes["custom_thumbnail"],
+        }[self._field]
 
     async def async_set_value(self, value: str) -> None:
         await self.coordinator.async_set_container_note(self._key, self._field, value[:_MAX_LENGTH])

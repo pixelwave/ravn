@@ -32,7 +32,7 @@ variables:
   - name: ESPHome
 ```
 
-`entity` is the container's Running switch. `name` is optional. When it is set, that text is the label and the icon file name. When it is empty, the label and the icon file come from the entity id. `web_url` is opened on tap.
+`entity` is the container's Running switch. `name` is optional. When it is set, that text is the label and, unless a thumbnail is set, the icon file name. When it is empty, the label and the icon file come from the entity id. `thumbnail` is optional. A value such as `wally` uses `/local/service-icons/wally.png` before the name. `web_url` is opened on tap.
 
 The listing script below fills these from **Custom URL** and **Custom name** on the container.
 

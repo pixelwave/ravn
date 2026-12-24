@@ -4,6 +4,10 @@ Releases are listed newest first. The integration and the agent are listed only 
 
 ## 2026.52.2
 
+Integration.
+
+- Each container has **Custom Thumbnail** under Configuration. Empty keeps the current picture. A value such as `wally` uses `/local/service-icons/wally.png`.
+
 Agent.
 
 - Operating system version is the distro id and the fullest version, such as `debian 13.8`.
